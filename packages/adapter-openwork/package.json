@@ -2,7 +2,7 @@
   "name": "@hermes-octopus/adapter-openwork",
   "version": "0.0.0",
   "private": true,
-  "description": "Managed OpenWork adapter for Hermes Octopus.",
+  "description": "Explicitly unavailable OpenWork managed-mode boundary for Hermes Octopus.",
   "license": "MIT",
   "type": "module",
   "exports": {

@@ -1,114 +1,95 @@
-# 🐙 Hermes Octopus
+# Hermes Octopus
 
 [中文说明](README.zh-CN.md)
 
-**A lightweight control bridge between Hermes and independent execution backends.**
-
-Hermes Octopus lets Hermes launch, observe, approve, cancel, and summarize coding work performed by OpenCode directly or by OpenCode managed through OpenWork. The upstream projects remain separate processes, repositories, configurations, and release lifecycles.
+Hermes Octopus is a task control bridge between Hermes and independent execution backends. The upstream projects remain separate processes, repositories, configurations, and release lifecycles.
 
 > Projects stay independent. Tasks move freely.
 
-## Why this project exists
-
-Hermes already provides desktop and messaging entry points, memory, scheduling, and general-purpose orchestration. OpenCode specializes in repository-level software engineering. OpenWork adds an optional managed workspace and operator interface around OpenCode.
-
-Hermes Octopus connects these layers without merging their source trees.
-
-## Execution modes
+## Execution paths
 
 ```text
-Direct mode
-Hermes → Octopus → OpenCode
-
-Managed mode
-Hermes → Octopus → OpenWork → OpenCode
+Direct:  Hermes -> Octopus -> OpenCode
+Managed: Hermes -> Octopus -> OpenWork -> OpenCode (planned, explicitly unavailable today)
 ```
 
-A task selects one mode at creation time. Octopus never controls the same OpenCode task both directly and through OpenWork.
+Every task selects exactly one backend. Octopus never controls the same OpenCode session directly and through OpenWork.
 
-## Current scope
+## Implemented today
 
-The repository begins with:
+- strict runtime contracts for tasks, approvals, persisted records, gateway requests, MCP tool inputs, and OpenCode responses;
+- identity-scoped workspace authorization, operation scopes, ownership checks, and workspace identity revalidation before side effects;
+- a durable SQLite task store with atomic snapshots/events, authenticated records, schema migrations, compare-and-swap revisions, cross-instance leases, and bounded progress-event retention;
+- an in-memory store with the same behavioral contract for tests and disposable local use;
+- idempotent task creation and deterministic OpenCode session/message correlation;
+- explicit dispatch, approval-resolution, cancellation, unknown, and evidence-backed terminal states;
+- a bounded OpenCode HTTP adapter with timeouts, redirect/origin controls, response-size limits, runtime validation, and fail-closed cancellation/approval semantics;
+- an authenticated Web-standard gateway handler and transport-neutral Hermes/MCP tool handlers;
+- an OpenWork adapter that deliberately rejects calls until the managed API contract is implemented and tested.
 
-- backend-neutral task and event contracts;
-- a task lifecycle service;
-- an in-memory task store for early development;
-- an OpenCode HTTP adapter skeleton using the documented server API;
-- an OpenWork adapter placeholder for the second milestone;
-- transport-neutral Hermes tool handlers;
-- a Web-standard gateway handler;
-- upstream version metadata and update monitoring;
-- RFCs, security boundaries, and compatibility policy.
+This repository does **not** yet include a concrete MCP server process, a complete HTTP server executable, sandbox orchestration, or the OpenWork managed adapter. The exported handlers are designed to be mounted in authenticated host processes. Do not advertise those planned capabilities as implemented.
 
 ## Repository layout
 
 ```text
-apps/gateway/                 Web-standard gateway handler
-packages/contracts/           Stable task, event, approval, and artifact contracts
-packages/core/                Task routing and lifecycle state machine
-packages/task-store/          Storage implementations
+apps/gateway/                 Authenticated Web-standard gateway handler
+packages/contracts/           Task, event, approval, artifact, and store contracts
+packages/core/                Authorization, routing, state machine, and side-effect control
+packages/task-store/          Memory and durable SQLite implementations
 packages/adapter-opencode/    Direct OpenCode backend
-packages/adapter-openwork/    Managed OpenWork backend (planned)
-packages/transport-mcp/       Hermes-facing tool handlers and future MCP binding
+packages/adapter-openwork/    Explicitly unavailable managed backend
+packages/transport-mcp/       Validated Hermes-facing tool handlers
 integrations/hermes-skill/    Hermes skill instructions
+docs/reviews/                 Two-round adversarial review evidence
 scripts/                      Verification and upstream monitoring
-docs/rfcs/                    Architecture proposals
 ```
 
-## Local development
+## Development
 
 Requirements:
 
-- Node.js 22 or newer
-- npm 10 or newer
-- Python 3.11 or newer for upstream monitoring
+- Node.js 22 through 26;
+- npm 10 or newer.
 
 ```bash
-npm install
-npm test
+npm ci
+npm run verify
 ```
 
-The OpenCode adapter expects an independently running OpenCode server. The server should normally remain bound to localhost or a private network and use authentication when remote access is unavoidable.
+`better-sqlite3` is a native dependency. CI validates Node.js 22 and 24. Production builds must use a supported Node.js version and should build artifacts on the target platform.
+
+## Safe direct-mode setup
+
+Run OpenCode independently, preferably on loopback. Remote plaintext HTTP with credentials is rejected by the adapter.
 
 ```bash
-OPENCODE_SERVER_PASSWORD=change-me opencode serve --hostname 127.0.0.1 --port 4096
+OPENCODE_SERVER_PASSWORD="use-a-secret-manager-value" \
+  opencode serve --hostname 127.0.0.1 --port 4096
 ```
+
+For durable use, create `SqliteTaskStore` with:
+
+- an absolute, canonical database path in a protected directory;
+- a secret `integrityKey` containing at least 32 bytes, supplied by a secret manager;
+- a backup policy for the database and integrity key;
+- one isolated Git worktree per concurrent coding task.
+
+The gateway requires explicit identities. Each identity has a unique high-entropy bearer token, explicit task scopes, and its own authorized workspace roots. TLS, rate limiting, request concurrency limits, and network access controls belong at the hosting reverse proxy or service boundary.
+
+See [security model](docs/security-model.md), [architecture](docs/architecture.md), and [review results](docs/reviews/FINAL_REVIEW.md).
 
 ## Upstream baseline
 
-Release metadata recorded on 2026-07-11:
+Recorded on 2026-07-11:
 
-| Project | Version | Release tag | Integration status |
+| Project | Version | Release tag | Status |
 |---|---:|---|---|
-| Hermes | 0.18.2 | `v2026.7.7.2` | contract work planned |
-| OpenCode | 1.17.18 | `v1.17.18` | first adapter target |
-| OpenWork | 0.17.20 | `v0.17.20` | second adapter target |
+| Hermes | 0.18.2 | `v2026.7.7.2` | integration target |
+| OpenCode | 1.17.18 | `v1.17.18` | direct adapter target; real-environment certification pending |
+| OpenWork | 0.17.20 | `v0.17.20` | planned managed-adapter target |
 
-See [`upstreams.lock.yaml`](upstreams.lock.yaml). Recorded release metadata is not a claim that the full compatibility matrix has already passed.
+The lock file records targets, not production compatibility certification. See [`upstreams.lock.yaml`](upstreams.lock.yaml).
 
-## Project rules
+## License and independence
 
-1. Every task has one controlling execution path.
-2. Hermes owns the user's overall goal; the selected backend owns its execution session.
-3. Octopus owns task identity, normalized state, approval forwarding, and audit events.
-4. Credentials are injected narrowly and never copied into task transcripts.
-5. Upstream source is not copied into this repository.
-6. Upstream releases are proposed and tested before becoming supported defaults.
-
-## Roadmap
-
-- **M0 — Foundation:** contracts, governance, security model, CI, release watcher.
-- **M1 — OpenCode direct mode:** create, refresh, approve, cancel, diff, and result summary.
-- **M2 — Shared desktop and IM task identity:** the same Octopus task works through all Hermes entry points.
-- **M3 — OpenWork managed mode:** workspace selection, managed execution, and review links.
-- **M4 — Compatibility automation:** tested version matrix and release reports.
-
-See [`ROADMAP.md`](ROADMAP.md) for acceptance criteria.
-
-## License
-
-MIT. See [`LICENSE`](LICENSE).
-
-## Independence notice
-
-Hermes Octopus is not an official project of Nous Research, OpenCode, or OpenWork. See [`NOTICE.md`](NOTICE.md).
+MIT. Hermes Octopus is not an official project of Nous Research, OpenCode, or OpenWork. See [`LICENSE`](LICENSE) and [`NOTICE.md`](NOTICE.md).

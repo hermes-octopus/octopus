@@ -10,7 +10,7 @@
     "packages/*"
   ],
   "engines": {
-    "node": ">=22.0.0",
+    "node": ">=22.0.0 <27.0.0",
     "npm": ">=10.0.0"
   },
   "packageManager": "npm@10.9.2",
@@ -19,10 +19,12 @@
     "clean": "tsc -b --clean",
     "check": "tsc -b --pretty false",
     "test": "npm run build && node --test tests/*.test.mjs",
-    "verify": "npm run check && npm test && python3 scripts/check_upstreams.py --validate-only",
-    "upstreams:check": "python3 scripts/check_upstreams.py"
+    "verify": "npm run check && npm test && npm audit --omit=dev --audit-level=high && node scripts/check_upstreams.mjs --validate-only",
+    "upstreams:check": "node scripts/check_upstreams.mjs"
   },
   "devDependencies": {
+    "@types/better-sqlite3": "7.6.13",
+    "@types/node": "22.18.6",
     "typescript": "5.8.3"
   }
 }

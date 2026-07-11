@@ -15,7 +15,7 @@ The organization-wide contribution rules apply. This repository adds the followi
 ```bash
 npm install
 npm test
-python3 scripts/check_upstreams.py --validate-only
+node scripts/check_upstreams.mjs --validate-only
 ```
 
 ## Test expectations

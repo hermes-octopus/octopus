@@ -1,6 +1,7 @@
 import type {
   ApprovalDecision,
   BackendRefreshResult,
+  BackendStartContext,
   BackendTaskHandle,
   ExecutionBackend,
   TaskRequest,
@@ -15,13 +16,14 @@ export class OpenWorkAdapterNotImplementedError extends Error {
 }
 
 /**
- * Contract-complete placeholder that keeps OpenWork isolated behind its own adapter.
- * It deliberately fails rather than falling through to direct OpenCode control.
+ * Explicitly unavailable adapter boundary. It reserves the managed-mode route
+ * without pretending the OpenWork API contract has been implemented, and it
+ * deliberately fails rather than falling through to direct OpenCode control.
  */
 export class OpenWorkAdapter implements ExecutionBackend {
   readonly kind = "openwork" as const;
 
-  async start(_request: TaskRequest): Promise<BackendTaskHandle> {
+  async start(_request: TaskRequest, _context: BackendStartContext): Promise<BackendTaskHandle> {
     throw new OpenWorkAdapterNotImplementedError();
   }
 
