@@ -11,4 +11,4 @@ done
 
 tsc -b
 node --test tests/*.test.mjs
-python3 scripts/check_upstreams.py --validate-only
+node scripts/check_upstreams.mjs --validate-only

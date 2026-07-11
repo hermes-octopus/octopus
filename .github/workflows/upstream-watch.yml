@@ -12,9 +12,10 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
       - name: Compare locked and latest releases
         id: upstreams
         env:
@@ -22,7 +23,7 @@ jobs:
         shell: bash
         run: |
           set +e
-          python3 scripts/check_upstreams.py --fail-on-update | tee upstream-report.md
+          node scripts/check_upstreams.mjs --fail-on-update | tee upstream-report.md
           code=${PIPESTATUS[0]}
           set -e
           cat upstream-report.md >> "$GITHUB_STEP_SUMMARY"
@@ -45,7 +46,6 @@ jobs:
             gh issue create \
               --title "$title" \
               --body-file upstream-report.md \
-              --label "type:compatibility" \
-              --label "upstream-change" \
-              --label "status:triage"
+              --label "compatibility" \
+              --label "upstream-change"
           fi
