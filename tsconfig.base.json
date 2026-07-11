@@ -1,0 +1,26 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "useUnknownInCatchVariables": true,
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true,
+    "baseUrl": ".",
+    "paths": {
+      "@hermes-octopus/contracts": ["packages/contracts/src/index.ts"],
+      "@hermes-octopus/core": ["packages/core/src/index.ts"],
+      "@hermes-octopus/task-store": ["packages/task-store/src/index.ts"],
+      "@hermes-octopus/adapter-opencode": ["packages/adapter-opencode/src/index.ts"],
+      "@hermes-octopus/adapter-openwork": ["packages/adapter-openwork/src/index.ts"],
+      "@hermes-octopus/transport-mcp": ["packages/transport-mcp/src/index.ts"]
+    }
+  }
+}

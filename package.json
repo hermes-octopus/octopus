@@ -1,0 +1,28 @@
+{
+  "name": "hermes-octopus",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A lightweight task bridge between Hermes and independent execution backends.",
+  "license": "MIT",
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22.0.0",
+    "npm": ">=10.0.0"
+  },
+  "packageManager": "npm@10.9.2",
+  "scripts": {
+    "build": "tsc -b",
+    "clean": "tsc -b --clean",
+    "check": "tsc -b --pretty false",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "verify": "npm run check && npm test && python3 scripts/check_upstreams.py --validate-only",
+    "upstreams:check": "python3 scripts/check_upstreams.py"
+  },
+  "devDependencies": {
+    "typescript": "5.8.3"
+  }
+}

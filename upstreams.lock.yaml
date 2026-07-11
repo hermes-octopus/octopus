@@ -1,0 +1,31 @@
+schema: 1
+source_metadata_checked_at: "2026-07-11"
+compatibility_policy: "stable-release-only; promote only after contract and end-to-end tests"
+
+upstreams:
+  hermes:
+    repository: "NousResearch/hermes-agent"
+    version: "0.18.2"
+    tag: "v2026.7.7.2"
+    commit: "9de9c25f620ff7f1ce0fd5457d596052d5159596"
+    role: "control-plane-and-user-entry"
+    integration: "hermes-tool-or-mcp-transport"
+    compatibility_status: "not-yet-tested"
+
+  opencode:
+    repository: "anomalyco/opencode"
+    version: "1.17.18"
+    tag: "v1.17.18"
+    commit: "b1fc8113948b518835c2a39ece49553cffe9b30c"
+    role: "direct-coding-executor"
+    integration: "http-openapi-and-sse"
+    compatibility_status: "adapter-target-not-yet-tested"
+
+  openwork:
+    repository: "different-ai/openwork"
+    version: "0.17.20"
+    tag: "v0.17.20"
+    commit: "d6f4b65b913f95dda143039170655897ebcaedf1"
+    role: "optional-managed-execution-environment"
+    integration: "managed-backend-adapter"
+    compatibility_status: "planned-not-yet-tested"

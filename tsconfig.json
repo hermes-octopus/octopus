@@ -1,0 +1,12 @@
+{
+  "files": [],
+  "references": [
+    { "path": "packages/contracts" },
+    { "path": "packages/task-store" },
+    { "path": "packages/core" },
+    { "path": "packages/adapter-opencode" },
+    { "path": "packages/adapter-openwork" },
+    { "path": "packages/transport-mcp" },
+    { "path": "apps/gateway" }
+  ]
+}
